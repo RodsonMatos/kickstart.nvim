@@ -119,7 +119,7 @@ vim.schedule(function()
 end)
 
 -- Enable break indent
-vim.o.breakindent = false
+vim.o.breakindent = true
 
 -- Save undo history
 vim.o.undofile = true
@@ -166,6 +166,15 @@ vim.o.scrolloff = 10
 -- See `:help 'confirm'`
 vim.o.confirm = true
 
+vim.o.shiftwidth = 4
+vim.o.tabstop = 4
+vim.o.expandtab = true
+vim.o.wrap = false
+
+vim.filetype.add {
+  pattern = { ['.*/hypr/.*%.conf'] = 'hyprlang' },
+}
+
 -- [[ Basic Keymaps ]]
 --  See `:help vim.keymap.set()`
 
@@ -208,6 +217,25 @@ vim.keymap.set('n', '<C-down>', '<C-w><C-k>', { desc = 'Move focus to the upper 
 -- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "Move window to the right" })
 -- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
 -- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
+
+vim.keymap.set({ 'i', 'x', 'n', 's' }, '<C-s>', ':w<CR>', { desc = 'Save file' })
+
+-- Move text with alt
+vim.keymap.set('n', '<A-j>', ':m .+1==<CR>', { noremap = true, silent = true }) -- Move line down
+vim.keymap.set('n', '<A-k>', ':m .-2==<CR>', { noremap = true, silent = true }) -- Move line up
+vim.keymap.set('n', '<A-down>', ':m .+1==<CR>', { noremap = true, silent = true }) -- Move line down
+vim.keymap.set('n', '<A-up>', ':m .-2==<CR>', { noremap = true, silent = true }) -- Move line up
+
+vim.keymap.set('i', '<A-j>', ':m .+1==gi<CR>', { noremap = true, silent = true })
+vim.keymap.set('i', '<A-k>', ':m .-2==gi<CR>', { noremap = true, silent = true })
+vim.keymap.set('i', '<A-down>', ':m .+1==gi<CR>', { noremap = true, silent = true })
+vim.keymap.set('i', '<A-up>', ':m .-2==gi<CR>', { noremap = true, silent = true })
+
+vim.keymap.set('v', '<A-j>', ":m '>+1gv=gv<CR>", { noremap = true, silent = true }) -- Move block down
+vim.keymap.set('v', '<A-k>', ":m '<-2gv=gv<CR>", { noremap = true, silent = true }) -- Move block up
+vim.keymap.set('v', '<A-down>', ":m '>+1gv=gv<CR>", { noremap = true, silent = true }) -- Move block down
+vim.keymap.set('v', '<A-up>', ":m '<-2gv=gv<CR>", { noremap = true, silent = true }) -- Move block up
+-- end
 
 -- [[ Basic Autocommands ]]
 --  See `:help lua-guide-autocommands`
@@ -318,6 +346,7 @@ require('lazy').setup({
       -- delay between pressing a key and opening which-key (milliseconds)
       -- this setting is independent of vim.o.timeoutlen
       delay = 0,
+      preset = 'helix',
       icons = {
         -- set icon mappings to true if you have a Nerd Font
         mappings = vim.g.have_nerd_font,
@@ -812,12 +841,12 @@ require('lazy').setup({
           -- `friendly-snippets` contains a variety of premade snippets.
           --    See the README about individual language/framework/plugin snippets:
           --    https://github.com/rafamadriz/friendly-snippets
-          -- {
-          --   'rafamadriz/friendly-snippets',
-          --   config = function()
-          --     require('luasnip.loaders.from_vscode').lazy_load()
-          --   end,
-          -- },
+          {
+            'rafamadriz/friendly-snippets',
+            config = function()
+              require('luasnip.loaders.from_vscode').lazy_load()
+            end,
+          },
         },
         opts = {},
       },
@@ -848,7 +877,8 @@ require('lazy').setup({
         -- <c-k>: Toggle signature help
         --
         -- See :h blink-cmp-config-keymap for defining your own keymap
-        preset = 'default',
+        preset = 'super-tab',
+        -- ['<C-a>'] = { 'show', 'show_documentation', 'hide_documentation' },
 
         -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
         --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
@@ -863,7 +893,7 @@ require('lazy').setup({
       completion = {
         -- By default, you may press `<c-space>` to show the documentation.
         -- Optionally, set `auto_show = true` to show the documentation after a delay.
-        documentation = { auto_show = false, auto_show_delay_ms = 500 },
+        documentation = { auto_show = false, auto_show_delay_ms = 502 },
       },
 
       sources = {
@@ -882,7 +912,7 @@ require('lazy').setup({
       -- the rust implementation via `'prefer_rust_with_warning'`
       --
       -- See :h blink-cmp-config-fuzzy for more information
-      fuzzy = { implementation = 'lua' },
+      fuzzy = { implementation = 'prefer_rust_with_warning' },
 
       -- Shows a signature help window while you type arguments for a function
       signature = { enabled = true },
@@ -987,9 +1017,9 @@ require('lazy').setup({
   --  Uncomment any of the lines below to enable them (you will need to restart nvim).
   --
   -- require 'kickstart.plugins.debug',
-  -- require 'kickstart.plugins.indent_line',
+  require 'kickstart.plugins.indent_line',
   require 'kickstart.plugins.lint',
-  -- require 'kickstart.plugins.autopairs',
+  require 'kickstart.plugins.autopairs',
   -- require 'kickstart.plugins.neo-tree',
   -- require 'kickstart.plugins.gitsigns', -- adds gitsigns recommend keymaps
 
